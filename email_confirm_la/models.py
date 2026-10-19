@@ -21,7 +21,7 @@ from email_confirm_la.utils import generate_random_token
 
 class EmailConfirmationManager(models.Manager):
 
-    def verify_email_for_object(self, email, content_object, email_field_name='email', template_context=None):
+    def verify_email_for_object(self, email, content_object, email_field_name='email', template_context=None, from_email=None):
         """
         Create an email confirmation for `content_object` and send a confirmation mail.
 
@@ -43,7 +43,7 @@ class EmailConfirmationManager(models.Manager):
             confirmation.confirmation_key = confirmation_key
             confirmation.save(update_fields=['email', 'confirmation_key'])
 
-        confirmation.send(template_context=template_context)
+        confirmation.send(template_context=template_context, from_email=from_email)
 
         return confirmation
 
@@ -107,7 +107,7 @@ class EmailConfirmation(models.Model):
     def __unicode__(self):
         return u'Confirmation for {0}'.format(self.email)
 
-    def send(self, template_context=None):
+    def send(self, template_context=None, from_email=None):
         default_template_context = dict(configs.EMAIL_CONFIRM_LA_TEMPLATE_CONTEXT)
         default_template_context['email_confirmation'] = self
 
@@ -119,7 +119,7 @@ class EmailConfirmation(models.Model):
         subject = render_to_string('email_confirm_la/email/email_confirmation_subject.txt', template_context)
         subject = ''.join(subject.splitlines()).strip()  # remove unnecessary line breaks
         body = render_to_string('email_confirm_la/email/email_confirmation_message.html', template_context)
-        message = EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [self.email, ])
+        message = EmailMessage(subject, body, from_email or settings.DEFAULT_FROM_EMAIL, [self.email, ])
         message.content_subtype = 'html'
         message.reply_to = message.from_email
         message.send()

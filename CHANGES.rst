@@ -1,6 +1,12 @@
 Changes
 =======
 
+2.3.5 (2026-10-19)
+++++++++++++++++++
+
+- Added optional 'from_email' argument to verify_email_for_object() and EmailConfirmation.send().
+  Defaults to settings.DEFAULT_FROM_EMAIL when omitted.
+
 2.3.4 (2018-06-18)
 ++++++++++++++++++
 

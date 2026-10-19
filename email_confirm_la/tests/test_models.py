@@ -1,5 +1,6 @@
 # coding: utf-8
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.management import call_command
@@ -44,6 +45,24 @@ class ManagerTest(BaseTestCase):
         confirmation.confirm()
 
         self.assertEqual(self.user_obj.email, self.user_email)
+
+    def test_verify_email_for_object_uses_from_email_argument(self):
+        EmailConfirmation.objects.verify_email_for_object(
+            email=self.user_email,
+            content_object=self.user_obj,
+            from_email='support@example.org',
+        )
+
+        self.assertEqual('support@example.org', mail.outbox[0].from_email)
+        self.assertEqual(mail.outbox[0].from_email, mail.outbox[0].reply_to)
+
+    def test_verify_email_for_object_defaults_to_default_from_email(self):
+        EmailConfirmation.objects.verify_email_for_object(
+            email=self.user_email,
+            content_object=self.user_obj,
+        )
+
+        self.assertEqual(settings.DEFAULT_FROM_EMAIL, mail.outbox[0].from_email)
 
     def test_verify_email_for_object_with_some_model(self):
         confirmation = EmailConfirmation.objects.verify_email_for_object(
